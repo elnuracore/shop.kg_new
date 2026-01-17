@@ -19,13 +19,16 @@ def delete_review(request, review_id):
         messages.error(request, "You can only delete your own reviews!")
         return redirect('product_detail', id=review.product.id)
 
+
+# products/views.py
 def product_list(request):
-    products = Product.objects.all()
-    return render(
-        request,
-        'product/products_list.html',
-        {'products': products}
-    )
+    query = request.GET.get('s')
+    if query:
+        # Ищем по полю product_name
+        products = Product.objects.filter(product_name__icontains=query)
+    else:
+        products = Product.objects.all()
+    return render(request, 'product/products_list.html', {'products': products})
 
 def product_detail(request, id):
     product = get_object_or_404(Product, id=id)
@@ -58,3 +61,8 @@ def about(request):
 
 def contact(request):
     return render(request, 'products/contact.html')
+
+def search_view(request):
+    query = request.GET.get('s')
+    products = Product.objects.filter(title__icontains=query) if query else Product.objects.all()
+    return render(request, 'product/products_list.html', {'products': products})

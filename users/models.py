@@ -1,6 +1,26 @@
 from django.contrib.auth.models import AbstractUser
 from django.db import models
+from django.db import models
+from django.contrib.auth.models import User
+from django.conf import settings  # Добавьте этот импорт
 
+class HorseTour(models.Model):
+    destination = models.CharField(max_length=100, verbose_name="Местоположение")
+    tour_name = models.CharField(max_length=100, verbose_name="Название тура")
+
+    def __str__(self):
+        return f"{self.tour_name} ({self.destination})"
+
+class TourRegistration(models.Model):
+    # Заменяем User на settings.AUTH_USER_MODEL
+    user = models.OneToOneField(
+        settings.AUTH_USER_MODEL, 
+        on_delete=models.CASCADE, 
+        verbose_name="Пользователь"
+    )
+    tour = models.ForeignKey(HorseTour, on_delete=models.CASCADE, verbose_name="Выбранный тур")
+    registration_date = models.DateTimeField(auto_now_add=True)
+    
 class CustomUser(AbstractUser):
     phone = models.CharField(max_length=20, blank=True, null=True)
     experience = models.IntegerField(default=0)
